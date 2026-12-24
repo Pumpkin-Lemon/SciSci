@@ -1,277 +1,956 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SciLearn &amp; Practice for Grade 9</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Noto Sans Thai', sans-serif; }
-    .whitespace-pre-wrap { white-space: pre-wrap; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciLearn & Practice for Grade 9 | เว็บแอปฯ ช่วยเรียนวิทยาศาสตร์ ม.3</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ Prompt และ Sarabun จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- โหลดไอคอน Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        mint: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.35s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-bubble {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .whitespace-pre-wrap {
+            white-space: pre-wrap;
+        }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
 
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-blue-700 to-cyan-600 text-white shadow-md">
-    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight">SciLearn &amp; Practice</h1>
-        <p class="text-blue-100 text-sm">ผู้ช่วยเรียนรู้และทำแบบฝึกหัดวิทยาศาสตร์ ม.3 (อ้างอิง สสวท. • Multi-Provider AI Fallback)</p>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-        <span class="bg-white/20 px-3 py-1 rounded-full">HHH Framework</span>
-        <span class="bg-emerald-400/25 border border-emerald-200/40 px-3 py-1 rounded-full">Vercel Ready</span>
-      </div>
+    <!-- ==================== 1. HEADER / NAVBAR ==================== -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- โลโก้ -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="scrollToSection('hero')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-mint-500 flex items-center justify-center text-white shadow-md">
+                        <i data-lucide="atom" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="font-heading font-bold text-slate-900 text-base sm:text-lg leading-tight">
+                            SciLearn &amp; Practice <span class="text-brand-600">(ม.3)</span>
+                        </div>
+                        <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-mint-700 bg-mint-50 px-2 py-0.5 rounded-full border border-mint-200 mt-0.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-mint-500 animate-pulse"></span>
+                            อ้างอิงหลักสูตร สสวท. ม.3 | Multi-Provider AI &amp; HHH Framework
+                        </div>
+                    </div>
+                </div>
+
+                <!-- เมนูสำหรับหน้าจอคอมพิวเตอร์ -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <button onclick="scrollToSection('hero')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">
+                        หน้าแรก
+                    </button>
+                    <button onclick="switchTabAndScroll('summary')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">
+                        กระดานสรุปบทเรียน
+                    </button>
+                    <button onclick="switchTabAndScroll('ai-qa')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 transition">
+                        ถาม-ตอบ &amp; วิเคราะห์โจทย์ AI
+                    </button>
+                    <button onclick="switchTabAndScroll('about')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">
+                        เกี่ยวกับโครงงาน
+                    </button>
+                </nav>
+
+                <!-- ปุ่มเมนูสำหรับมือถือ -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition" aria-label="เปิดเมนู">
+                    <i data-lucide="menu" id="mobile-menu-icon" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- เมนูมือถือ (Dropdown) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
+            <div class="mb-2 text-[11px] font-medium text-mint-700 bg-mint-50 px-2.5 py-1 rounded-lg border border-mint-200 inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-mint-500"></span>
+                อ้างอิงหลักสูตร สสวท. ม.3 | Multi-Provider AI &amp; HHH
+            </div>
+            <button onclick="scrollToSection('hero'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">หน้าแรก</button>
+            <button onclick="switchTabAndScroll('ai-qa'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-brand-700 bg-brand-50">ถาม-ตอบ &amp; วิเคราะห์โจทย์ AI</button>
+            <button onclick="switchTabAndScroll('summary'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">กระดานสรุปบทเรียน</button>
+            <button onclick="switchTabAndScroll('about'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">เกี่ยวกับโครงงาน</button>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section id="hero" class="relative overflow-hidden bg-gradient-to-br from-brand-50 via-white to-mint-50 border-b border-slate-200/60">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-200/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-mint-200/30 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 relative z-10">
+            <div class="max-w-3xl mx-auto text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-brand-100 shadow-sm text-brand-700 text-xs sm:text-sm font-medium mb-5">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-mint-500"></i>
+                    ผู้ช่วยเรียนวิทยาศาสตร์ ม.3 อัจฉริยะ ไม่หลอน ไม่มั่วคำตอบ
+                </div>
+                
+                <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-4">
+                    เรียนรู้วิทยาศาสตร์ ม.3 อย่างเข้าใจ<br class="hidden sm:inline">
+                    ด้วย <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-mint-600">AI ผู้ช่วยคิดวิเคราะห์</span>
+                </h1>
+                
+                <p class="text-base sm:text-lg text-slate-600 mb-8 leading-relaxed max-w-2xl mx-auto">
+                    เว็บแอปพลิเคชันเพื่อส่งเสริมการเรียนรู้และการทำแบบฝึกหัด อ้างอิงหนังสือเรียน สสวท. ชั้น ม.3 
+                    รองรับการสแกนภาพโจทย์ (OCR) พร้อมโหมดถาม-ตอบแบบ <strong>โซเครติส</strong> และ <strong>เฉลยละเอียดทีละขั้นตอน</strong> 
+                    ควบคุมความถูกต้องด้วย <strong>Multi-Provider AI &amp; HHH Framework</strong>
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                    <button onclick="switchTabAndScroll('ai-qa')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-heading font-semibold shadow-lg shadow-brand-500/25 transition transform hover:-translate-y-0.5">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                        เริ่มถามโจทย์วิทยาศาสตร์
+                    </button>
+                    <button onclick="switchTabAndScroll('summary')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-mint-50 text-slate-700 hover:text-mint-700 border border-slate-200 hover:border-mint-300 font-heading font-semibold shadow-sm transition transform hover:-translate-y-0.5">
+                        <i data-lucide="book-open" class="w-5 h-5 text-mint-600"></i>
+                        ดูสรุปบทเรียน ม.3
+                    </button>
+                </div>
+
+                <!-- จุดเด่น 3 ข้อ -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10 pt-8 border-t border-slate-200/70 text-left">
+                    <div class="flex items-start gap-3 bg-white/80 p-3.5 rounded-xl border border-slate-100 shadow-sm">
+                        <div class="p-2 rounded-lg bg-brand-50 text-brand-600 shrink-0">
+                            <i data-lucide="scan-text" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-heading font-semibold text-sm text-slate-900">สแกนโจทย์จากภาพ (OCR)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">อัปโหลดรูปภาพโจทย์ส่งให้ AI อ่านและวิเคราะห์ทันที</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 bg-white/80 p-3.5 rounded-xl border border-slate-100 shadow-sm">
+                        <div class="p-2 rounded-lg bg-mint-50 text-mint-600 shrink-0">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-heading font-semibold text-sm text-slate-900">Multi-Provider Fallback</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">สลับโมเดลอัตโนมัติ (Gemini → OpenRouter → Groq)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 bg-white/80 p-3.5 rounded-xl border border-slate-100 shadow-sm">
+                        <div class="p-2 rounded-lg bg-amber-50 text-amber-600 shrink-0">
+                            <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-heading font-semibold text-sm text-slate-900">Socratic Method</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">กระตุ้นการคิดด้วยคำใบ้ ช่วยให้เข้าใจจริงไม่ท่องจำ</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. MAIN WORKSPACE ==================== -->
+    <main id="workspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        <!-- แถบเลือกแท็บหลัก -->
+        <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm max-w-2xl mx-auto">
+            <button id="tab-btn-ai-qa" onclick="switchTab('ai-qa')" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-heading font-semibold transition bg-brand-600 text-white shadow-sm">
+                <i data-lucide="message-square-code" class="w-4 h-4"></i>
+                ถาม-ตอบ &amp; วิเคราะห์โจทย์ AI
+            </button>
+            <button id="tab-btn-summary" onclick="switchTab('summary')" class="tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-heading font-semibold transition text-slate-600 hover:bg-slate-100">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                กระดานสรุปบทเรียน ม.3
+            </button>
+            <button id="tab-btn-about" onclick="switchTab('about')" class="tab-btn flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-heading font-semibold transition text-slate-600 hover:bg-slate-100">
+                <i data-lucide="info" class="w-4 h-4"></i>
+                เกี่ยวกับโครงงาน
+            </button>
+        </div>
+
+        <!-- ==================== แท็บที่ 1: ถาม-ตอบ & วิเคราะห์โจทย์ AI ==================== -->
+        <div id="tab-ai-qa" class="tab-content fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- คอลัมน์ซ้าย: ฟอร์มส่งโจทย์ & แนบรูปภาพ & เลือกโหมด -->
+                <div class="lg:col-span-5 space-y-5">
+                    
+                    <!-- การ์ดอัปโหลดรูปภาพโจทย์ -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="font-heading font-bold text-slate-900 flex items-center gap-2 text-base">
+                                <i data-lucide="camera" class="w-5 h-5 text-brand-600"></i>
+                                แนบรูปภาพโจทย์ (OCR / Vision)
+                            </h2>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-mint-50 text-mint-700 border border-mint-200">ส่งภาพให้ AI จริง</span>
+                        </div>
+
+                        <div class="border-2 border-dashed border-slate-300 hover:border-brand-400 rounded-xl p-4 text-center transition bg-slate-50/70">
+                            <input type="file" id="ocr-file-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                            <label for="ocr-file-input" class="cursor-pointer flex flex-col items-center">
+                                <div class="w-11 h-11 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center mb-2">
+                                    <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                                </div>
+                                <span class="text-sm font-medium text-slate-700">คลิกเพื่อเลือกรูปภาพโจทย์จากเครื่อง</span>
+                                <span class="text-xs text-slate-400 mt-1">รองรับไฟล์ PNG, JPG (ส่งภาพเข้า Gemini / OpenRouter)</span>
+                            </label>
+                        </div>
+
+                        <!-- แสดงพรีวิวรูปภาพที่อัปโหลด -->
+                        <div id="image-preview-box" class="hidden mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span id="image-file-name" class="font-medium text-slate-700 truncate max-w-[220px]"></span>
+                                <button type="button" onclick="clearUploadedImage()" class="text-rose-600 hover:underline font-medium flex items-center gap-1">
+                                    <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> ลบรูปภาพ
+                                </button>
+                            </div>
+                            <img id="image-preview-img" alt="พรีวิวรูปโจทย์" class="max-h-44 mx-auto rounded-lg border border-slate-200 object-contain bg-white" />
+                        </div>
+                    </div>
+
+                    <!-- การ์ดพิมพ์โจทย์ & เลือกโหมดการตอบ -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <h2 class="font-heading font-bold text-slate-900 flex items-center gap-2 text-base mb-3">
+                            <i data-lucide="pen-line" class="w-5 h-5 text-mint-600"></i>
+                            พิมพ์โจทย์ปัญหาวิทยาศาสตร์ ม.3
+                        </h2>
+
+                        <!-- โหมดการตอบ (Segmented Control) -->
+                        <div class="mb-4">
+                            <label class="block text-xs font-semibold text-slate-600 mb-2">เลือกโหมดการตอบของ AI:</label>
+                            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                                <button type="button" id="mode-socratic" onclick="setMode('socratic')" class="mode-btn flex flex-col items-center justify-center p-2.5 rounded-lg text-center transition bg-white text-brand-700 shadow-sm border border-brand-200">
+                                    <div class="flex items-center gap-1.5 font-heading font-semibold text-xs sm:text-sm">
+                                        <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+                                        โหมดโซเครติส
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 mt-0.5">ตั้งคำถาม &amp; ให้คำใบ้</span>
+                                </button>
+                                <button type="button" id="mode-step" onclick="setMode('step-by-step')" class="mode-btn flex flex-col items-center justify-center p-2.5 rounded-lg text-center transition text-slate-600 hover:text-slate-900">
+                                    <div class="flex items-center gap-1.5 font-heading font-semibold text-xs sm:text-sm">
+                                        <i data-lucide="list-ordered" class="w-4 h-4"></i>
+                                        โหมดเฉลยละเอียด
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 mt-0.5">ทีละขั้นตอน (สสวท.)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ช่องพิมพ์โจทย์ -->
+                        <textarea id="question-input" rows="4" class="w-full rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 p-3 text-sm outline-none transition resize-none" placeholder="พิมพ์คำถามหรือโจทย์วิทยาศาสตร์ ม.3 ที่นี่... เช่น จงหากระแสไฟฟ้าเมื่อความต่างศักย์ 12 V และความต้านทาน 4 Ω"></textarea>
+
+                        <!-- ปุ่มคลิกเลือกโจทย์ตัวอย่าง -->
+                        <div class="mt-3">
+                            <span class="block text-[11px] font-medium text-slate-500 mb-1.5">หรือคลิกเลือกโจทย์ตัวอย่างเพื่อทดสอบ:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="fillSample('ohm')" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg transition">⚡ กฎของโอห์ม (ไฟฟ้า)</button>
+                                <button type="button" onclick="fillSample('genetics')" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg transition">🧬 พันธุศาสตร์ (เมนเดล)</button>
+                                <button type="button" onclick="fillSample('fallback')" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg transition">⚠️ คำถามนอกหลักสูตร (ทดสอบ HHH)</button>
+                            </div>
+                        </div>
+
+                        <!-- ปุ่มส่งคำถาม -->
+                        <button id="ask-ai-btn" type="button" onclick="askAI()" class="mt-4 w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-mint-600 hover:from-brand-700 hover:to-mint-700 disabled:opacity-60 text-white font-heading font-semibold text-sm shadow-md transition">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            วิเคราะห์โจทย์ด้วย AI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- คอลัมน์ขวา: พื้นที่แสดงผลแชท / คำตอบ AI -->
+                <div class="lg:col-span-7">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[620px] overflow-hidden">
+                        <!-- แถบหัวห้องแชท -->
+                        <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+                                    <i data-lucide="bot" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div class="font-heading font-bold text-sm text-slate-900">SciLearn AI Tutor (ม.3)</div>
+                                    <div class="text-[11px] text-mint-700 flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-mint-500"></span>
+                                        โหมดปัจจุบัน: <span id="current-mode-badge" class="font-semibold">โซเครติส (Socratic Method)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="clearChat()" class="text-xs text-slate-500 hover:text-rose-600 flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                ล้างแชท
+                            </button>
+                        </div>
+
+                        <!-- พื้นที่ข้อความแชท -->
+                        <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/30">
+                            <!-- ข้อความต้อนรับ -->
+                            <div class="flex items-start gap-3 chat-bubble">
+                                <div class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i data-lucide="bot" class="w-4 h-4"></i>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-sm max-w-[88%]">
+                                    <p class="text-sm text-slate-700 leading-relaxed">
+                                        สวัสดีครับ! ผมคือผู้ช่วยเรียนวิทยาศาสตร์ ม.3 อ้างอิงหนังสือเรียน <strong>สสวท.</strong> 
+                                        คุณสามารถแนบรูปภาพโจทย์ หรือพิมพ์คำถามทางด้านซ้าย เพื่อเริ่มใช้งานจริงได้เลยครับ:
+                                    </p>
+                                    <ul class="mt-2 space-y-1 text-xs text-slate-600 list-disc list-inside">
+                                        <li><strong>โหมดโซเครติส:</strong> ผมจะตั้งคำถามและให้คำใบ้ เพื่อให้คุณลองคิดวิเคราะห์เองก่อน</li>
+                                        <li><strong>โหมดเฉลยละเอียด:</strong> ผมจะแยกตัวแปร สูตรคำนวณ และแสดงวิธีทำทีละขั้นตอน</li>
+                                    </ul>
+                                    <div class="mt-3 pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-mint-700 bg-mint-50 px-2 py-0.5 rounded-full border border-mint-200">
+                                            <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+                                            Multi-Provider AI Fallback (Gemini → OpenRouter → Groq)
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">
+                                            HHH Framework (Helpful, Honest, Harmless)
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- แถบแจ้งเตือนด้านล่างห้องแชท -->
+                        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
+                            <span>เชื่อมต่อ API จริงพร้อมระบบสลับผู้ให้บริการสำรองอัตโนมัติ</span>
+                            <span class="hidden sm:inline text-mint-700 font-medium">ปลอดภัย • ตรงหลักสูตร • โปร่งใส</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== แท็บที่ 2: กระดานสรุปบทเรียน ม.3 ==================== -->
+        <div id="tab-summary" class="tab-content hidden fade-in">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <h2 class="font-heading text-2xl font-bold text-slate-900">กระดานสรุปบทเรียนวิทยาศาสตร์ ม.3</h2>
+                <p class="text-sm text-slate-600 mt-1">สรุปเนื้อหาสำคัญและสูตรคำนวณ อ้างอิงหนังสือเรียนรายวิชาพื้นฐานวิทยาศาสตร์และเทคโนโลยี สสวท.</p>
+                
+                <!-- ปุ่มกรองเทอม -->
+                <div class="inline-flex gap-2 mt-4 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+                    <button onclick="filterTerm('all')" id="term-btn-all" class="term-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white transition">ทั้งหมด</button>
+                    <button onclick="filterTerm('1')" id="term-btn-1" class="term-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">ภาคเรียนที่ 1</button>
+                    <button onclick="filterTerm('2')" id="term-btn-2" class="term-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">ภาคเรียนที่ 2</button>
+                </div>
+            </div>
+
+            <!-- กริดการ์ดบทเรียน -->
+            <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- ==================== แท็บที่ 3: เกี่ยวกับโครงงาน ==================== -->
+        <div id="tab-about" class="tab-content hidden fade-in">
+            <div class="max-w-5xl mx-auto space-y-6">
+                
+                <!-- การ์ดข้อมูลโครงงานหลัก -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                    <div class="flex flex-col md:flex-row gap-6 items-start">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-600 to-mint-500 text-white flex items-center justify-center shrink-0 shadow-md">
+                            <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                        </div>
+                        <div class="flex-1">
+                            <span class="inline-block text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200 mb-2">
+                                โครงงานพัฒนาสื่อเพื่อการศึกษา
+                            </span>
+                            <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+                                การพัฒนาเว็บแอปพลิเคชันเพื่อส่งเสริมการเรียนรู้และการทำแบบฝึกหัดวิชาวิทยาศาสตร์ สำหรับนักเรียนชั้นมัธยมศึกษาปีที่ 3
+                            </h2>
+                            <p class="text-sm text-slate-500 mt-1">
+                                Development of a Web Application for Promoting Science Learning and Practice for Ninth Grade Students
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-5 border-t border-slate-100">
+                                <div>
+                                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">คณะผู้จัดทำ</h3>
+                                    <ul class="space-y-2 text-sm text-slate-800">
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="user" class="w-4 h-4 text-brand-600"></i>
+                                            <span><strong>นางสาวกรกมล โตโส</strong> (6752300232)</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="user" class="w-4 h-4 text-brand-600"></i>
+                                            <span><strong>นางสาวนพวรรณ อังคตรีรัตน์</strong> (6752300895)</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">อาจารย์ที่ปรึกษา &amp; สถาบัน</h3>
+                                    <ul class="space-y-2 text-sm text-slate-800">
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="award" class="w-4 h-4 text-mint-600"></i>
+                                            <span><strong>อาจารย์ ดร.ชนกานต์ กิ่งแก้ว</strong></span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i data-lucide="building-2" class="w-4 h-4 text-mint-600 mt-0.5 shrink-0"></i>
+                                            <span>รายวิชา 1321205 โครงงานวิศวกรรมคอมพิวเตอร์และปัญญาประดิษฐ์ 1<br>คณะวิศวกรรมศาสตร์และเทคโนโลยี สถาบันการจัดการปัญญาภิวัฒน์</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- สรุป 4 เทคโนโลยีและหลักการสำคัญ -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 rounded-xl bg-blue-50 text-blue-600">
+                                <i data-lucide="network" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-heading font-bold text-slate-900">GraphRAG-GAN</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ผสาน <strong>Knowledge Graph</strong> เพื่อเชื่อมโยงบริบทและจำกัดขอบเขตข้อมูลให้อ้างอิงเฉพาะหนังสือเรียน สสวท. ม.3 
+                            ร่วมกับแนวคิด <strong>Discriminator ของ GAN</strong> ในการตรวจสอบความสอดคล้องเชิงความหมาย (Semantic Alignment) ช่วยลดการสร้างข้อมูลเท็จ (AI Hallucination)
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+                                <i data-lucide="scan-line" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-heading font-bold text-slate-900">ระบบรับภาพโจทย์ (OCR)</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ช่วยให้นักเรียนสามารถถ่ายรูปหรืออัปโหลดภาพถ่ายโจทย์ปัญหาวิทยาศาสตร์ เพื่อให้ระบบอ่านข้อความ 
+                            แยกแยะตัวแปรที่โจทย์กำหนด และนำไปวิเคราะห์วิธีทำทีละขั้นตอนได้อย่างสะดวกและแม่นยำ
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 rounded-xl bg-amber-50 text-amber-600">
+                                <i data-lucide="help-circle" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-heading font-bold text-slate-900">หลักการโซเครติส (Socratic Method)</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            เทคนิคการสอนแบบบทสนทนาที่เน้นการตั้งคำถามปลายเปิดและให้คำใบ้ (Hints) แทนการเฉลยคำตอบตรงๆ 
+                            เพื่อกระตุ้นกระบวนการคิดวิเคราะห์และแก้ปัญหาด้วยตนเองของผู้เรียนอย่างเป็นรูปธรรม
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-heading font-bold text-slate-900">กรอบแนวคิด HHH</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ยึดหลักจริยธรรม AI 3 ด้าน ได้แก่ <strong>Helpful</strong> (มีประโยชน์และตรงประเด็น), <strong>Honest</strong> (ซื่อสัตย์ ไม่แต่งข้อมูล หากไม่มีข้อมูลในหลักสูตรจะตอบว่าไม่มีทันที) และ <strong>Harmless</strong> (ปลอดภัยต่อผู้เรียน)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal สำหรับดูรายละเอียดบทเรียน -->
+    <div id="lesson-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event)">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden chat-bubble">
+            <div id="modal-header" class="p-5 bg-gradient-to-r from-brand-600 to-mint-600 text-white flex items-center justify-between">
+                <div>
+                    <span id="modal-term" class="text-[11px] font-medium bg-white/20 px-2 py-0.5 rounded-full">เทอม 1</span>
+                    <h3 id="modal-title" class="font-heading font-bold text-lg mt-1">ชื่อบทเรียน</h3>
+                </div>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/20 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">สาระสำคัญ (อ้างอิง สสวท. ม.3)</h4>
+                    <p id="modal-desc" class="text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <h4 class="text-xs font-semibold text-brand-700 mb-2 flex items-center gap-1.5">
+                        <i data-lucide="sigma" class="w-4 h-4"></i>
+                        สูตรสำคัญ / คีย์เวิร์ดที่ต้องจำ
+                    </h4>
+                    <ul id="modal-formulas" class="space-y-1.5 text-sm text-slate-800 list-disc list-inside"></ul>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">ปิดหน้าต่าง</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </header>
 
-  <!-- Main Content -->
-  <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-1 space-y-6">
-
-    <!-- Mode & Input Card -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <h2 class="text-lg font-semibold text-slate-800">ถามโจทย์วิทยาศาสตร์ ม.3</h2>
-
-        <!-- Toggle Mode -->
-        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-          <button id="btnSocratic" type="button"
-            class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition bg-blue-600 text-white shadow-sm">
-            โหมดโซเครติส (กระตุ้นคิด)
-          </button>
-          <button id="btnStepByStep" type="button"
-            class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900">
-            โหมดเฉลยละเอียด
-          </button>
+    <!-- ==================== 4. FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <div class="flex items-center gap-2 text-slate-700 font-heading font-semibold text-sm">
+                <i data-lucide="atom" class="w-4 h-4 text-brand-600"></i>
+                SciLearn &amp; Practice for Grade 9
+            </div>
+            <p class="text-xs text-slate-500">
+                ระบบเพื่อการศึกษา อ้างอิงหลักสูตรแกนกลางฯ สสวท. ม.3 | โครงงานนักศึกษา สถาบันการจัดการปัญญาภิวัฒน์
+            </p>
         </div>
-      </div>
+    </footer>
 
-      <!-- Prompt Textarea -->
-      <div>
-        <label for="promptInput" class="block text-sm font-medium text-slate-600 mb-1.5">พิมพ์โจทย์หรือคำถาม</label>
-        <textarea id="promptInput" rows="3"
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          placeholder="เช่น วงจรไฟฟ้ามีตัวต้านทาน 6 โอห์ม ต่อกับแหล่งกำเนิดไฟฟ้า 12 โวลต์ จะมีกระแสไฟฟ้าไหลผ่านกี่แอมแปร์?"></textarea>
-      </div>
+    <!-- ==================== JAVASCRIPT LOGIC (เชื่อมต่อ /api/tutor จริง) ==================== -->
+    <script>
+        lucide.createIcons();
 
-      <!-- Image Upload -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3.5">
-        <div class="flex items-center gap-3">
-          <label class="cursor-pointer bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
-            <span>แนบรูปภาพโจทย์ (OCR)</span>
-            <input id="imageInput" type="file" accept="image/*" class="hidden" />
-          </label>
-          <span id="fileNameLabel" class="text-xs text-slate-500">ยังไม่ได้เลือกรูปภาพ (รองรับ JPG, PNG)</span>
-        </div>
-        <button id="clearImageBtn" type="button" class="hidden text-xs text-rose-600 hover:underline self-start sm:self-center">
-          ลบรูปภาพ
-        </button>
-      </div>
+        let currentMode = 'socratic';
+        let uploadedBase64 = null;
+        let uploadedMimeType = 'image/jpeg';
+        let uploadedPreviewUrl = null;
 
-      <!-- Image Preview -->
-      <div id="previewContainer" class="hidden">
-        <img id="imagePreview" alt="ตัวอย่างรูปโจทย์" class="max-h-56 rounded-xl border border-slate-200 object-contain" />
-      </div>
+        const lessonsData = [
+            {
+                id: 1,
+                term: '1',
+                title: 'พันธุศาสตร์ (Genetics)',
+                icon: 'dna',
+                color: 'emerald',
+                summary: 'ศึกษาการถ่ายทอดลักษณะทางพันธุกรรม โครโมโซม ดีเอ็นเอ ยีน กฎของเมนเดล และการกลายพันธุ์',
+                formulas: [
+                    'รุ่นลูก F1 จากพ่อพันธุ์แท้เด่น (TT) × แม่พันธุ์แท้ด้อย (tt) = Tt ทั้งหมด 100%',
+                    'รุ่นลูก F2 (Tt × Tt) อัตราส่วนจีโนไทป์ = 1 TT : 2 Tt : 1 tt',
+                    'อัตราส่วนฟีโนไทป์ = เด่น 3 : ด้อย 1'
+                ]
+            },
+            {
+                id: 2,
+                term: '1',
+                title: 'คลื่นและแสง (Waves & Light)',
+                icon: 'waves',
+                color: 'blue',
+                summary: 'ทำความเข้าใจส่วนประกอบของคลื่น สมบัติของคลื่น (สะท้อน หักเห) เลนส์ กระจก และการมองเห็น',
+                formulas: [
+                    'อัตราเร็วคลื่น: v = f × λ (m/s)',
+                    'ความถี่และคาบ: f = 1 / T (Hz)',
+                    'สมการเลนส์/กระจก: 1/f = 1/s + 1/s\' และกำลังขยาย M = s\'/s'
+                ]
+            },
+            {
+                id: 3,
+                term: '1',
+                title: 'ระบบสุริยะ (Solar System)',
+                icon: 'orbit',
+                color: 'indigo',
+                summary: 'การเกิดฤดูกาล ปรากฏการณ์ข้างขึ้นข้างแรม น้ำขึ้นน้ำลง สุริยุปราคา จันทรุปราคา และเทคโนโลยีอวกาศ',
+                formulas: [
+                    'ฤดูกาลเกิดจากแกนโลกเอียง 23.5° ขณะโคจรรอบดวงอาทิตย์',
+                    'ข้างขึ้นข้างแรมใช้เวลาครบรอบประมาณ 29.5 วัน',
+                    'สุริยุปราคา: ดวงอาทิตย์ – ดวงจันทร์ – โลก'
+                ]
+            },
+            {
+                id: 4,
+                term: '2',
+                title: 'ไฟฟ้าและอิเล็กทรอนิกส์',
+                icon: 'zap',
+                color: 'amber',
+                summary: 'ความสัมพันธ์ระหว่างความต่างศักย์ กระแสไฟฟ้า ความต้านทาน การต่อวงจรไฟฟ้า และพลังงานไฟฟ้า',
+                formulas: [
+                    'กฎของโอห์ม: V = I × R',
+                    'กำลังไฟฟ้า: P = V × I = I²R (วัตต์)',
+                    'พลังงานไฟฟ้า: E = P × t (จูล หรือ ยูนิต kWh)'
+                ]
+            },
+            {
+                id: 5,
+                term: '2',
+                title: 'ปฏิกิริยาเคมีและวัสดุ',
+                icon: 'flask-conical',
+                color: 'rose',
+                summary: 'การเปลี่ยนแปลงทางเคมี สมการเคมี กฎทรงมวล ปฏิกิริยาดูด-คายความร้อน พอลิเมอร์ เซรามิก และวัสดุผสม',
+                formulas: [
+                    'กฎทรงมวล: มวลสารตั้งต้นรวม = มวลผลิตภัณฑ์รวม',
+                    'คายความร้อน: สิ่งแวดล้อมร้อนขึ้น (อุณหภูมิสูงขึ้น)',
+                    'ดูดความร้อน: สิ่งแวดล้อมเย็นลง (อุณหภูมิลดลง)'
+                ]
+            },
+            {
+                id: 6,
+                term: '2',
+                title: 'ระบบนิเวศ (Ecosystem)',
+                icon: 'leaf',
+                color: 'teal',
+                summary: 'ความสัมพันธ์ระหว่างสิ่งมีชีวิตในระบบนิเวศ โซ่อาหาร สายใยอาหาร การถ่ายทอดพลังงาน และวัฏจักรสาร',
+                formulas: [
+                    'กฎ 10%: พลังงานจะถูกถ่ายทอดไปยังผู้บริโภคลำดับถัดไปเพียง ~10%',
+                    'บทบาท: ผู้ผลิต → ผู้บริโภค → ผู้ย่อยสลาย',
+                    'รูปแบบความสัมพันธ์: พึ่งพา (+,+), อิงอาศัย (+,0), ปรสิต (+,-)'
+                ]
+            }
+        ];
 
-      <!-- Quick Sample Prompts -->
-      <div class="flex flex-wrap gap-2 items-center text-xs">
-        <span class="text-slate-500">ตัวอย่างโจทย์:</span>
-        <button type="button" class="sample-btn bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full transition"
-          data-prompt="วงจรไฟฟ้ามีตัวต้านทาน 6 โอห์ม ต่อกับความต่างศักย์ 12 โวลต์ กระแสไฟฟ้าจะไหลกี่แอมแปร์?">
-          กฎของโอห์ม (ฟิสิกส์ ม.3)
-        </button>
-        <button type="button" class="sample-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full transition"
-          data-prompt="พันธุศาสตร์ ม.3: ยีนเด่นและยีนด้อยต่างกันอย่างไร ยกตัวอย่างการถ่ายทอดลักษณะทางพันธุกรรม">
-          พันธุศาสตร์ ม.3
-        </button>
-        <button type="button" class="sample-btn bg-amber-50 hover:bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full transition"
-          data-prompt="อธิบายสมการชโรดิงเงอร์และทฤษฎีสัมพัทธภาพทั่วไปของไอน์สไตน์">
-          ทดสอบ Fallback (นอกหลักสูตร)
-        </button>
-      </div>
+        function renderLessons(filter = 'all') {
+            const grid = document.getElementById('lessons-grid');
+            const filtered = filter === 'all' ? lessonsData : lessonsData.filter(item => item.term === filter);
+            
+            const colorMap = {
+                emerald: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+                blue: 'bg-blue-50 text-blue-600 border-blue-200',
+                indigo: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+                amber: 'bg-amber-50 text-amber-600 border-amber-200',
+                rose: 'bg-rose-50 text-rose-600 border-rose-200',
+                teal: 'bg-teal-50 text-teal-600 border-teal-200'
+            };
 
-      <!-- Submit -->
-      <div class="flex items-center justify-end gap-3 pt-1">
-        <span id="statusText" class="text-xs text-slate-500"></span>
-        <button id="askBtn" type="button"
-          class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white font-medium text-sm px-5 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2">
-          <span>ส่งคำถามให้ AI ติวเตอร์</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Answer & Fallback Log -->
-    <section id="resultSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
-        <h3 class="text-base font-semibold text-slate-800">คำตอบจากติวเตอร์ AI</h3>
-        <span id="providerBadge" class="text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full"></span>
-      </div>
-
-      <div id="answerContent" class="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap"></div>
-
-      <!-- Multi-Provider Attempt Trace -->
-      <div class="pt-3 border-t border-slate-100">
-        <p class="text-xs font-semibold text-slate-500 mb-2">สถานะการเรียกใช้ Multi-Provider Fallback:</p>
-        <div id="attemptsList" class="flex flex-wrap gap-2 text-xs"></div>
-      </div>
-    </section>
-
-    <!-- Info Grid -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4">
-        <h4 class="font-semibold text-blue-700 mb-1">1. Google Gemini</h4>
-        <p class="text-slate-600 text-xs">ลำดับที่ 1 (`gemini-2.5-flash-lite`) รองรับทั้งข้อความและรูปภาพโจทย์ (OCR)</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4">
-        <h4 class="font-semibold text-cyan-700 mb-1">2. OpenRouter (Free)</h4>
-        <p class="text-slate-600 text-xs">สำรองลำดับที่ 2 (`google/gemma-3-27b-it:free`) รองรับรูปภาพเมื่อเจ้าแรกโควตาเต็ม</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4">
-        <h4 class="font-semibold text-emerald-700 mb-1">3. Groq (Text Only)</h4>
-        <p class="text-slate-600 text-xs">สำรองลำดับที่ 3 (`llama-3.3-70b-versatile`) รับช่วงต่อกรณีถามเป็นข้อความอย่างเดียว</p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="text-center text-xs text-slate-400 py-5 border-t border-slate-200 bg-white mt-6">
-    โครงงาน 1321205 วิศวกรรมคอมพิวเตอร์และปัญญาประดิษฐ์ 1 • สถาบันการจัดการปัญญาภิวัฒน์ (PIM)
-  </footer>
-
-  <script>
-    let currentMode = "socratic";
-    let base64Image = null;
-    let imageMimeType = "image/jpeg";
-
-    const btnSocratic = document.getElementById("btnSocratic");
-    const btnStepByStep = document.getElementById("btnStepByStep");
-    const promptInput = document.getElementById("promptInput");
-    const imageInput = document.getElementById("imageInput");
-    const fileNameLabel = document.getElementById("fileNameLabel");
-    const clearImageBtn = document.getElementById("clearImageBtn");
-    const previewContainer = document.getElementById("previewContainer");
-    const imagePreview = document.getElementById("imagePreview");
-    const askBtn = document.getElementById("askBtn");
-    const statusText = document.getElementById("statusText");
-    const resultSection = document.getElementById("resultSection");
-    const providerBadge = document.getElementById("providerBadge");
-    const answerContent = document.getElementById("answerContent");
-    const attemptsList = document.getElementById("attemptsList");
-
-    function updateModeButtons() {
-      if (currentMode === "socratic") {
-        btnSocratic.className = "px-3.5 py-1.5 rounded-lg text-sm font-medium transition bg-blue-600 text-white shadow-sm";
-        btnStepByStep.className = "px-3.5 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900";
-      } else {
-        btnStepByStep.className = "px-3.5 py-1.5 rounded-lg text-sm font-medium transition bg-blue-600 text-white shadow-sm";
-        btnSocratic.className = "px-3.5 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900";
-      }
-    }
-
-    btnSocratic.addEventListener("click", () => { currentMode = "socratic"; updateModeButtons(); });
-    btnStepByStep.addEventListener("click", () => { currentMode = "step-by-step"; updateModeButtons(); });
-
-    document.querySelectorAll(".sample-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        promptInput.value = btn.dataset.prompt;
-        promptInput.focus();
-      });
-    });
-
-    imageInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      imageMimeType = file.type || "image/jpeg";
-      fileNameLabel.textContent = file.name;
-      clearImageBtn.classList.remove("hidden");
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result;
-        imagePreview.src = result;
-        previewContainer.classList.remove("hidden");
-        base64Image = result.split(",")[1];
-      };
-      reader.readAsDataURL(file);
-    });
-
-    clearImageBtn.addEventListener("click", () => {
-      imageInput.value = "";
-      base64Image = null;
-      fileNameLabel.textContent = "ยังไม่ได้เลือกรูปภาพ (รองรับ JPG, PNG)";
-      clearImageBtn.classList.add("hidden");
-      previewContainer.classList.add("hidden");
-      imagePreview.src = "";
-    });
-
-    function renderAttempts(attempts = []) {
-      attemptsList.innerHTML = "";
-      attempts.forEach((a) => {
-        const badge = document.createElement("span");
-        if (a.status === "success") {
-          badge.className = "bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full";
-          badge.textContent = `✓ ${a.name} (สำเร็จ)`;
-        } else if (a.status === "skipped") {
-          badge.className = "bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full";
-          badge.textContent = `⏭ ${a.name} (${a.reason})`;
-        } else {
-          badge.className = "bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full";
-          badge.textContent = `✕ ${a.name} (${a.reason})`;
-        }
-        attemptsList.appendChild(badge);
-      });
-    }
-
-    askBtn.addEventListener("click", async () => {
-      const prompt = promptInput.value.trim();
-      if (!prompt && !base64Image) {
-        alert("กรุณาพิมพ์คำถามหรือแนบรูปภาพโจทย์ก่อนครับ");
-        return;
-      }
-
-      askBtn.disabled = true;
-      statusText.textContent = "กำลังประมวลผลผ่าน /api/tutor ...";
-      resultSection.classList.add("hidden");
-
-      try {
-        const res = await fetch("/api/tutor", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            prompt,
-            base64Image,
-            mimeType: imageMimeType,
-            mode: currentMode
-          })
-        });
-
-        const data = await res.json();
-        resultSection.classList.remove("hidden");
-
-        if (!res.ok) {
-          providerBadge.className = "text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full";
-          providerBadge.textContent = "เรียกใช้งานไม่สำเร็จ";
-          answerContent.textContent = data.error || "เกิดข้อผิดพลาดในการเชื่อมต่อ AI";
-          renderAttempts(data.attempts || []);
-          return;
+            grid.innerHTML = filtered.map(lesson => `
+                <div onclick="openLessonModal(${lesson.id})" class="group bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-brand-300 transition cursor-pointer flex flex-col h-full">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-11 h-11 rounded-xl ${colorMap[lesson.color]} border flex items-center justify-center group-hover:scale-105 transition">
+                            <i data-lucide="${lesson.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">เทอม ${lesson.term}</span>
+                    </div>
+                    <h3 class="font-heading font-bold text-base text-slate-900 group-hover:text-brand-600 transition mb-2">${lesson.title}</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed flex-1">${lesson.summary}</p>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-600">
+                        <span>คลิกดูสูตรและรายละเอียด</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
         }
 
-        providerBadge.className = "text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full";
-        providerBadge.textContent = `ตอบโดย: ${data.providerUsed}`;
-        answerContent.textContent = data.answer;
-        renderAttempts(data.attempts || []);
-      } catch (err) {
-        resultSection.classList.remove("hidden");
-        providerBadge.className = "text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full";
-        providerBadge.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้";
-        answerContent.textContent = "ไม่สามารถเชื่อมต่อ /api/tutor ได้ กรุณาตรวจสอบว่า Deploy บน Vercel เรียบร้อยแล้ว";
-        attemptsList.innerHTML = "";
-      } finally {
-        askBtn.disabled = false;
-        statusText.textContent = "";
-      }
-    });
-  </script>
+        function filterTerm(term) {
+            document.querySelectorAll('.term-btn').forEach(btn => {
+                btn.className = 'term-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+            });
+            document.getElementById(`term-btn-${term}`).className = 'term-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white transition';
+            renderLessons(term);
+        }
+
+        function openLessonModal(id) {
+            const lesson = lessonsData.find(l => l.id === id);
+            if (!lesson) return;
+            document.getElementById('modal-term').textContent = `ภาคเรียนที่ ${lesson.term}`;
+            document.getElementById('modal-title').textContent = lesson.title;
+            document.getElementById('modal-desc').textContent = lesson.summary;
+            document.getElementById('modal-formulas').innerHTML = lesson.formulas.map(f => `<li>${f}</li>`).join('');
+            document.getElementById('lesson-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('lesson-modal').classList.add('hidden');
+        }
+
+        function closeModalOnBackdrop(e) {
+            if (e.target.id === 'lesson-modal') closeModal();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-heading font-semibold transition text-slate-600 hover:bg-slate-100';
+            });
+            document.getElementById(`tab-btn-${tabId}`).className = 'tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-heading font-semibold transition bg-brand-600 text-white shadow-sm';
+        }
+
+        function switchTabAndScroll(tabId) {
+            switchTab(tabId);
+            document.getElementById('workspace').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            const socraticBtn = document.getElementById('mode-socratic');
+            const stepBtn = document.getElementById('mode-step');
+            const badge = document.getElementById('current-mode-badge');
+
+            if (mode === 'socratic') {
+                socraticBtn.className = 'mode-btn flex flex-col items-center justify-center p-2.5 rounded-lg text-center transition bg-white text-brand-700 shadow-sm border border-brand-200';
+                stepBtn.className = 'mode-btn flex flex-col items-center justify-center p-2.5 rounded-lg text-center transition text-slate-600 hover:text-slate-900';
+                badge.textContent = 'โซเครติส (Socratic Method)';
+            } else {
+                stepBtn.className = 'mode-btn flex flex-col items-center justify-center p-2.5 rounded-lg text-center transition bg-white text-mint-700 shadow-sm border border-mint-200';
+                socraticBtn.className = 'mode-btn flex flex-col items-center justify-center p-2.5 rounded-lg text-center transition text-slate-600 hover:text-slate-900';
+                badge.textContent = 'เฉลยละเอียดทีละขั้นตอน (สสวท.)';
+            }
+        }
+
+        // จัดการรูปภาพจริงสำหรับส่งให้ /api/tutor
+        function handleImageUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            uploadedMimeType = file.type || 'image/jpeg';
+            document.getElementById('image-file-name').textContent = file.name;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                uploadedPreviewUrl = reader.result;
+                uploadedBase64 = reader.result.split(',')[1];
+                document.getElementById('image-preview-img').src = uploadedPreviewUrl;
+                document.getElementById('image-preview-box').classList.remove('hidden');
+                lucide.createIcons();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadedImage() {
+            document.getElementById('ocr-file-input').value = '';
+            uploadedBase64 = null;
+            uploadedPreviewUrl = null;
+            document.getElementById('image-preview-img').src = '';
+            document.getElementById('image-preview-box').classList.add('hidden');
+        }
+
+        function fillSample(type) {
+            const input = document.getElementById('question-input');
+            if (type === 'ohm') {
+                input.value = 'วงจรไฟฟ้ากระแสตรงมีแหล่งกำเนิดความต่างศักย์ 12 โวลต์ ต่อกับตัวต้านทาน 4 โอห์ม จงหากระแสไฟฟ้าที่ไหลในวงจรนี้';
+            } else if (type === 'genetics') {
+                input.value = 'ถ้าผสมถั่วลันเตาต้นสูงพันธุ์ทาง (Tt) กับต้นสูงพันธุ์ทาง (Tt) โอกาสที่จะได้ลูกต้นเตี้ย (tt) คิดเป็นร้อยละเท่าใด?';
+            } else if (type === 'fallback') {
+                input.value = 'ช่วยคำนวณอินทิเกรตของฟังก์ชัน f(x) = x^2 + 3x และอธิบายทฤษฎีสัมพัทธภาพทั่วไปของไอน์สไตน์หน่อย';
+            }
+            input.focus();
+        }
+
+        // ส่งคำถามและรูปภาพไปยัง Backend /api/tutor จริง
+        async function askAI() {
+            const input = document.getElementById('question-input');
+            const askBtn = document.getElementById('ask-ai-btn');
+            const q = input.value.trim();
+
+            if (!q && !uploadedBase64) {
+                input.focus();
+                return;
+            }
+
+            const currentImageBase64 = uploadedBase64;
+            const currentImageMime = uploadedMimeType;
+            const currentPreview = uploadedPreviewUrl;
+
+            appendUserMessage(q || 'ช่วยวิเคราะห์โจทย์จากรูปภาพนี้', currentPreview);
+            input.value = '';
+            clearUploadedImage();
+
+            askBtn.disabled = true;
+            const typingId = appendTypingIndicator();
+
+            try {
+                const res = await fetch('/api/tutor', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt: q,
+                        base64Image: currentImageBase64,
+                        mimeType: currentImageMime,
+                        mode: currentMode
+                    })
+                });
+
+                const data = await res.json();
+                removeElement(typingId);
+
+                if (!res.ok) {
+                    appendAIMessage({
+                        text: data.error || 'เกิดข้อผิดพลาดในการเชื่อมต่อ AI',
+                        providerUsed: null,
+                        attempts: data.attempts || [],
+                        isError: true
+                    });
+                    return;
+                }
+
+                appendAIMessage({
+                    text: data.answer,
+                    providerUsed: data.providerUsed,
+                    modelUsed: data.modelUsed,
+                    attempts: data.attempts || [],
+                    isError: false
+                });
+            } catch (err) {
+                removeElement(typingId);
+                appendAIMessage({
+                    text: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ /api/tutor ได้ กรุณาตรวจสอบการ Deploy หรือการเชื่อมต่ออินเทอร์เน็ต',
+                    providerUsed: null,
+                    attempts: [],
+                    isError: true
+                });
+            } finally {
+                askBtn.disabled = false;
+            }
+        }
+
+        function appendUserMessage(text, previewUrl = null) {
+            const chat = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'flex items-start justify-end gap-3 chat-bubble';
+            const imgHtml = previewUrl
+                ? `<img src="${previewUrl}" alt="รูปโจทย์ที่ส่ง" class="max-h-40 rounded-xl mb-2 border border-white/20 bg-white object-contain" />`
+                : '';
+            div.innerHTML = `
+                <div class="bg-brand-600 text-white rounded-2xl rounded-tr-none px-4 py-3 shadow-sm max-w-[85%] text-sm leading-relaxed">
+                    ${imgHtml}
+                    <div class="whitespace-pre-wrap">${escapeHtml(text)}</div>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                </div>
+            `;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function appendAIMessage({ text, providerUsed, modelUsed, attempts, isError }) {
+            const chat = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'flex items-start gap-3 chat-bubble';
+
+            const isOutOfScope = text.includes('ไม่มีข้อมูลในหลักสูตร สสวท.');
+
+            let statusBadges = '';
+            if (isError) {
+                statusBadges += `
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+                        <i data-lucide="alert-circle" class="w-3 h-3"></i>
+                        เชื่อมต่อไม่สำเร็จ
+                    </span>`;
+            } else {
+                statusBadges += `
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-mint-700 bg-mint-50 px-2.5 py-0.5 rounded-full border border-mint-200">
+                        <i data-lucide="cpu" class="w-3 h-3"></i>
+                        ตอบโดย: ${escapeHtml(providerUsed || 'AI')}
+                    </span>`;
+                if (isOutOfScope) {
+                    statusBadges += `
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                            <i data-lucide="shield-alert" class="w-3 h-3"></i>
+                            HHH Honest Guardrail
+                        </span>`;
+                }
+            }
+
+            if (attempts && attempts.length > 0) {
+                attempts.forEach(a => {
+                    if (a.status === 'failed') {
+                        statusBadges += `<span class="text-[10px] text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-100">✕ ${escapeHtml(a.name)}: ${escapeHtml(a.reason || 'Error')}</span>`;
+                    } else if (a.status === 'skipped') {
+                        statusBadges += `<span class="text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">⏭ ${escapeHtml(a.name)}</span>`;
+                    }
+                });
+            }
+
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full ${isError ? 'bg-rose-100 text-rose-600' : 'bg-brand-100 text-brand-700'} flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="${isError ? 'alert-triangle' : 'bot'}" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-white border ${isError ? 'border-rose-200' : 'border-slate-200'} rounded-2xl rounded-tl-none p-4 shadow-sm max-w-[88%]">
+                    <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+                        ${statusBadges}
+                    </div>
+                </div>
+            `;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function appendTypingIndicator() {
+            const chat = document.getElementById('chat-messages');
+            const id = 'typing-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start gap-3 chat-bubble';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 shadow-sm text-xs text-slate-500 flex items-center gap-2">
+                    <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-brand-600"></i>
+                    กำลังส่งคำถามไปยัง AI Tutor (ตรวจสอบ Multi-Provider Fallback)...
+                </div>
+            `;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+            lucide.createIcons();
+            return id;
+        }
+
+        function removeElement(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function clearChat() {
+            const chat = document.getElementById('chat-messages');
+            chat.innerHTML = `
+                <div class="flex items-start gap-3 chat-bubble">
+                    <div class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-sm max-w-[88%]">
+                        <p class="text-sm text-slate-700">ล้างประวัติการสนทนาเรียบร้อยแล้วครับ ลองถามโจทย์วิทยาศาสตร์ ม.3 ใหม่ได้เลย!</p>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        renderLessons('all');
+    </script>
 </body>
 </html>
