@@ -1,0 +1,7 @@
+{
+  "name": "scilearn-grade9-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SciLearn & Practice for Grade 9 - Web App with Multi-Provider AI Fallback (Vercel Ready)"
+}
